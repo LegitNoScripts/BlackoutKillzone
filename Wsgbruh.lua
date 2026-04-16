@@ -1,7 +1,15 @@
 -- ============================================================
 -- KEY SYSTEM
 -- ============================================================
-local VALID_KEY = "56789"
+-- Key is hashed so it cant be read directly
+local function hashStr(s)
+	local h = 0
+	for i = 1, #s do
+		h = (h * 31 + string.byte(s, i)) % 2147483647
+	end
+	return h
+end
+local VALID_HASH = 85663505
 local keyFile   = "MeteorClient/key.cfg"
 
 local function checkKey()
@@ -9,7 +17,7 @@ local function checkKey()
 	local saved = pcall(function()
 		if isfile(keyFile) then
 			local k = readfile(keyFile)
-			if k == VALID_KEY then return true end
+			if hashStr(k) == VALID_HASH then return true end
 		end
 	end)
 
@@ -93,11 +101,11 @@ local function checkKey()
 	local event = Instance.new("BindableEvent")
 
 	btn.MouseButton1Click:Connect(function()
-		if input.Text == VALID_KEY then
+		if hashStr(input.Text) == VALID_HASH then
 			success = true
 			pcall(function()
 				if not isfolder("MeteorClient") then makefolder("MeteorClient") end
-				writefile(keyFile, VALID_KEY)
+				writefile(keyFile, input.Text)
 			end)
 			status.TextColor3 = Color3.fromRGB(80, 220, 80)
 			status.Text = "Key accepted!"
@@ -120,7 +128,7 @@ local keyValid = false
 pcall(function()
 	if isfile(keyFile) then
 		local k = readfile(keyFile)
-		if k == VALID_KEY then keyValid = true end
+		if hashStr(k) == VALID_HASH then keyValid = true end
 	end
 end)
 
